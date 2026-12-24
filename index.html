@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1a33">
+  <title>SI-ORMAWA UPGRIS | Portal Organisasi Kemahasiswaan</title>
+  <meta name="description" content="Sistem Informasi Organisasi Kemahasiswaan Universitas PGRI Semarang: direktori BEM, UKM, dan HIMA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#direktori">Lewati ke direktori</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="site-header">
+    <a class="brand" href="#beranda">
+      <span class="logo-box">
+        <img src="img/logo-upgris.png" alt="Logo Universitas PGRI Semarang">
+      </span>
+      <span>SI-ORMAWA <b class="brand-red">UPGRIS</b></span>
+    </a>
+    <button class="nav-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" class="nav" aria-label="Navigasi utama">
+      <a href="#beranda">Beranda</a>
+      <a href="#kategori">Kategori</a>
+      <a href="#direktori">Direktori</a>
+      <a href="#kepengurusan">Pengurus</a>
+      <a href="#mahasiswa">Mahasiswa</a>
+      <a href="#kelola">Kelola Data</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section id="beranda" class="hero">
+      <div class="slides" id="slides"></div>
+      <div class="hero-inner">
+        <div class="hero-text">
+          <p class="eyebrow">Portal resmi kemahasiswaan &bull; Universitas PGRI Semarang</p>
+          <h1>Sistem Informasi Organisasi Kemahasiswaan</h1>
+          <p class="hero-lead">Platform terpusat pengelolaan BEM, UKM, dan HIMA di tingkat Universitas, Fakultas, hingga Program Studi. Basis data relasional ternormalisasi 3NF menjaga akurasi keanggotaan dan riwayat kepengurusan lintas periode.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#direktori">Jelajahi direktori ormawa</a>
+            <a class="btn btn-ghost" href="#kelola" data-open-tab="keanggotaan">Daftar keanggotaan</a>
+          </div>
+        </div>
+        <aside class="board" aria-label="Statistik data terkini">
+          <p class="board-label">Statistik data terkini</p>
+          <p class="board-status is-open">Data aktif</p>
+          <p class="board-time">Basis data <code>db_ormawa_upgris</code> &bull; 3NF</p>
+          <dl class="board-stats">
+            <div><dt>Fakultas</dt><dd id="st-fak">0</dd></div>
+            <div><dt>Organisasi (BEM, UKM, HIMA)</dt><dd id="st-org">0</dd></div>
+            <div><dt>Mahasiswa terdaftar</dt><dd id="st-mhs">0</dd></div>
+            <div><dt>Pengurus aktif</dt><dd id="st-png">0</dd></div>
+          </dl>
+        </aside>
+      </div>
+      <button type="button" class="slide-arrow prev" id="slide-prev" aria-label="Gambar sebelumnya">&#8249;</button>
+      <button type="button" class="slide-arrow next" id="slide-next" aria-label="Gambar berikutnya">&#8250;</button>
+      <div class="slide-controls">
+        <div class="slide-dots" id="slide-dots"></div>
+        <button type="button" class="slide-pause" id="slide-pause">Jeda</button>
+      </div>
+    </section>
+
+    <!-- ================= KATEGORI ================= -->
+    <section id="kategori" class="band band-alt band-first">
+      <div class="wrap">
+        <h2>Kategori organisasi</h2>
+        <ul class="categories" id="categories"></ul>
+      </div>
+    </section>
+
+    <!-- ================= DIREKTORI ================= -->
+    <section id="direktori" class="band">
+      <div class="wrap">
+        <h2>Direktori organisasi</h2>
+        <div class="tools-controls">
+          <label class="search">
+            <span class="sr-only">Cari organisasi</span>
+            <input type="search" id="f-q" placeholder="Cari nama organisasi">
+          </label>
+          <label class="cat-select">
+            <span class="sr-only">Filter tingkat</span>
+            <select id="f-tingkat">
+              <option value="ALL">Semua tingkat</option>
+              <option>Universitas</option>
+              <option>Fakultas</option>
+              <option>Program Studi</option>
+            </select>
+          </label>
+          <div class="filters" id="f-jenis" role="group" aria-label="Filter kategori">
+            <button class="chip is-active" data-filter="ALL" aria-pressed="true">Semua</button>
+            <button class="chip" data-filter="J01" aria-pressed="false">BEM</button>
+            <button class="chip" data-filter="J02" aria-pressed="false">UKM</button>
+            <button class="chip" data-filter="J03" aria-pressed="false">HIMA</button>
+          </div>
+        </div>
+        <p class="result-count" id="org-count" aria-live="polite"></p>
+        <ul class="orgs" id="org-grid"></ul>
+        <p class="empty" id="org-empty" hidden>Tidak ada organisasi yang cocok. Ubah kata kunci atau pilih filter lain.</p>
+      </div>
+    </section>
+
+    <!-- ================= KEPENGURUSAN ================= -->
+    <section id="kepengurusan" class="band band-alt">
+      <div class="wrap">
+        <h2>Data kepengurusan per periode</h2>
+        <div class="tools-controls">
+          <label class="cat-select grow">
+            <span class="sr-only">Filter periode</span>
+            <select id="kp-per"></select>
+          </label>
+          <label class="cat-select grow">
+            <span class="sr-only">Filter organisasi</span>
+            <select id="kp-org"></select>
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <caption class="sr-only">Daftar pengurus organisasi</caption>
+            <thead><tr><th>ID</th><th>Periode</th><th>Organisasi</th><th>Jabatan</th><th>Nama</th><th>NIM dan prodi</th><th>Status</th></tr></thead>
+            <tbody id="kp-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= MAHASISWA ================= -->
+    <section id="mahasiswa" class="band">
+      <div class="wrap">
+        <h2>Data mahasiswa dan keanggotaan</h2>
+        <div class="tools-controls">
+          <label class="search">
+            <span class="sr-only">Cari mahasiswa</span>
+            <input type="search" id="m-q" placeholder="Cari NIM atau nama">
+          </label>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <caption class="sr-only">Daftar mahasiswa</caption>
+            <thead><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Fakultas</th><th>Angkatan</th><th>Organisasi</th></tr></thead>
+            <tbody id="m-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= KELOLA DATA ================= -->
+    <section id="kelola" class="band band-alt">
+      <div class="wrap">
+        <h2>Kelola data</h2>
+
+        <div class="kelola-grid">
+          <div class="box">
+            <div class="filters" id="k-tabs" role="group" aria-label="Pilih data yang dikelola">
+              <button class="chip is-active" data-tab="mahasiswa" aria-pressed="true">Mahasiswa</button>
+              <button class="chip" data-tab="keanggotaan" aria-pressed="false">Keanggotaan</button>
+              <button class="chip" data-tab="kepengurusan" aria-pressed="false">Pengurus</button>
+              <button class="chip" data-tab="organisasi" aria-pressed="false">Organisasi</button>
+            </div>
+
+            <form class="form panel-in" data-panel="mahasiswa" id="f-mhs" novalidate>
+              <label>NIM
+                <input type="text" name="nim" inputmode="numeric" maxlength="10" autocomplete="off">
+                <span class="error" data-for="nim"></span>
+              </label>
+              <label>Angkatan
+                <input type="number" name="angkatan" value="2025">
+                <span class="error" data-for="angkatan"></span>
+              </label>
+              <label class="full">Nama lengkap
+                <input type="text" name="nama" autocomplete="off">
+                <span class="error" data-for="nama"></span>
+              </label>
+              <label class="full">Program studi
+                <select name="prodi"></select>
+                <span class="error" data-for="prodi"></span>
+              </label>
+              <button class="btn btn-primary" type="submit">Simpan mahasiswa</button>
+              <p class="form-result" role="status" aria-live="polite"></p>
+            </form>
+
+            <form class="form" data-panel="keanggotaan" id="f-ang" novalidate hidden>
+              <label class="full">Mahasiswa
+                <select name="nim"></select>
+                <span class="error" data-for="nim"></span>
+              </label>
+              <label class="full">Organisasi
+                <select name="org"></select>
+                <span class="error" data-for="org"></span>
+              </label>
+              <label>Tanggal gabung
+                <input type="date" name="tanggal" value="2026-09-01">
+                <span class="error" data-for="tanggal"></span>
+              </label>
+              <label>Status
+                <select name="status"><option>Aktif</option><option>Nonaktif</option></select>
+                <span class="error" data-for="status"></span>
+              </label>
+              <button class="btn btn-primary" type="submit">Daftarkan anggota</button>
+              <p class="form-result" role="status" aria-live="polite"></p>
+            </form>
+
+            <form class="form" data-panel="kepengurusan" id="f-png" novalidate hidden>
+              <p class="rule full"><b>Aturan F:</b> hanya anggota berstatus Aktif yang bisa ditetapkan menjadi pengurus.</p>
+              <label class="full">Anggota
+                <select name="anggota"></select>
+                <span class="error" data-for="anggota"></span>
+              </label>
+              <label>Jabatan
+                <select name="jabatan"></select>
+                <span class="error" data-for="jabatan"></span>
+              </label>
+              <label>Periode
+                <select name="periode"></select>
+                <span class="error" data-for="periode"></span>
+              </label>
+              <button class="btn btn-primary" type="submit">Tetapkan pengurus</button>
+              <p class="form-result" role="status" aria-live="polite"></p>
+            </form>
+
+            <form class="form" data-panel="organisasi" id="f-org" novalidate hidden>
+              <label>Kategori
+                <select name="jenis"></select>
+                <span class="error" data-for="jenis"></span>
+              </label>
+              <label>Tingkat
+                <select name="tingkat"><option>Universitas</option><option>Fakultas</option><option>Program Studi</option></select>
+                <span class="error" data-for="tingkat"></span>
+              </label>
+              <label class="full">Nama organisasi
+                <input type="text" name="nama" autocomplete="off">
+                <span class="error" data-for="nama"></span>
+              </label>
+              <label class="full">Path foto (opsional)
+                <input type="text" name="foto" placeholder="img/nama-foto.jpg" autocomplete="off">
+                <span class="error" data-for="foto"></span>
+              </label>
+              <label data-when="fak" hidden>Fakultas
+                <select name="fak"></select>
+                <span class="error" data-for="fak"></span>
+              </label>
+              <label data-when="prodi" hidden>Program studi
+                <select name="prodi"></select>
+                <span class="error" data-for="prodi"></span>
+              </label>
+              <button class="btn btn-primary" type="submit">Tambah organisasi</button>
+              <p class="form-result" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div class="box">
+            <h3 class="box-title">Kontrol status keanggotaan</h3>
+            <p class="box-sub">Klik status untuk beralih Aktif atau Nonaktif.</p>
+            <div id="quick" class="quick"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <p><b>SI-ORMAWA UPGRIS</b></p>
+      <p>Jl. Sidodadi Timur No. 24, Karangtempel, Semarang Timur, Kota Semarang</p>
+      <p>Fakultas Teknik dan Informatika &bull; Informatika</p>
+    </div>
+    <div>
+      <p><b>Tim penyusun (2026)</b></p>
+      <p>Mohammad Achmad Mazida Ni'amillah (25670044) &bull; Kevin Putra (25670065)</p>
+      <p>Dosen: Nur Latifah Dwi Mutiara Sari, S.Kom., M.Kom.</p>
+    </div>
+    <p class="copy">&copy; 2026 Universitas PGRI Semarang &bull; Proyek Akhir Basis Data</p>
+  </footer>
+
+  <!-- ================= MODAL DETAIL ORGANISASI ================= -->
+  <div class="modal" id="orgModal" role="dialog" aria-modal="true" aria-labelledby="md-title" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="sheet">
+      <button type="button" class="modal-close" data-close aria-label="Tutup">&times;</button>
+      <div class="md-cover" id="md-cover">
+        <div class="md-cover-in">
+          <span class="jenis-tag" id="md-badge"></span>
+          <h2 id="md-title"></h2>
+          <p id="md-sub"></p>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <div class="filters" id="md-tabs" role="group" aria-label="Isi detail organisasi">
+          <button class="chip is-active" data-tab="news" aria-pressed="true">Berita</button>
+          <button class="chip" data-tab="info" aria-pressed="false">Informasi</button>
+          <button class="chip" data-tab="gal" aria-pressed="false">Galeri foto</button>
+          <button class="chip" data-tab="team" aria-pressed="false">Pengurus dan anggota</button>
+        </div>
+        <div class="tab-panel is-in" data-tab-panel="news"><ul class="news-list" id="md-news"></ul></div>
+        <div class="tab-panel" data-tab-panel="info" hidden><div class="info-list" id="md-info"></div></div>
+        <div class="tab-panel" data-tab-panel="gal" hidden><ul class="gallery" id="md-gal"></ul></div>
+        <div class="tab-panel" data-tab-panel="team" hidden>
+          <h3 class="sub-h">Struktur pengurus</h3>
+          <div class="table-wrap"><table class="data compact"><thead><tr><th>Periode</th><th>Jabatan</th><th>Nama</th><th>NIM</th></tr></thead><tbody id="md-png"></tbody></table></div>
+          <h3 class="sub-h">Anggota</h3>
+          <div class="table-wrap"><table class="data compact"><thead><tr><th>ID</th><th>NIM</th><th>Nama</th><th>Gabung</th><th>Status</th></tr></thead><tbody id="md-ang"></tbody></table></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
